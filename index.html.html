@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pharmacy Data Verifier</title>
+    <style>
+        body { font-family: Arial, sans-serif; display: flex; flex-direction: column; align-items: center; padding: 20px; background-color: #f0f0f0; }
+        .main-container { width: 95%; max-width: 900px; padding: 20px; background-color: #fff; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+        .top-row-container { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 50px; }
+        .input-group-left, .input-group-right { display: flex; flex-wrap: wrap; gap: 20px; }
+        .item { text-align: center; border: 2px solid #a3b18a; padding: 10px; border-radius: 8px; background-color: #f7f7f7; }
+        .item .label { font-size: 1em; font-weight: bold; color: #344e41; }
+        .item .arrow { display: none; } /* Hide arrows from top inputs */
+        .item input { width: 90px; text-align: center; font-size: 1.2em; border: none; background: transparent; font-weight: bold; color: #2a3538; }
+        
+        .calculation-row, .final-steps { 
+            display: flex; 
+            align-items: flex-end; 
+            justify-content: center; 
+            padding: 20px;
+            border: 2px solid #ccc;
+            border-radius: 10px;
+            background-color: #f9f9f9;
+            margin-bottom: 50px;
+        }
+        .calc-step { text-align: center; margin: 0 10px; }
+        .calc-step .number { font-size: 3em; font-weight: bold; color: #333; }
+        .calc-step .arrow { display: none; } /* Hide arrows from bottom numbers */
+        .operator { font-size: 3em; font-weight: bold; align-self: flex-start; margin-top: 15px; }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <div class="top-row-container">
+            <div class="input-group-left">
+                <div class="item">
+                    <div class="label">Sale</div>
+                    <div class="arrow">↑</div>
+                    <input type="number" id="sale" value="0" oninput="updateCalculations()">
+                </div>
+                <div class="item">
+                    <div class="label">Dispense</div>
+                    <div class="arrow">↑</div>
+                    <input type="number" id="dispense" value="0" oninput="updateCalculations()">
+                </div>
+                <div class="item">
+                    <div class="label">Cash-In</div>
+                    <div class="arrow">↑</div>
+                    <input type="number" id="cashIn" value="0" oninput="updateCalculations()">
+                </div>
+                <div class="item">
+                    <div class="label">Billing</div>
+                    <div class="arrow">↑</div>
+                    <input type="number" id="billing" value="0" oninput="updateCalculations()">
+                </div>
+                <div class="item">
+                    <div class="label">Handed-Over Cash</div>
+                    <div class="arrow">↑</div>
+                    <input type="number" id="handedOverCash" value="0" oninput="updateCalculations()">
+                </div>
+                <div class="item">
+                    <div class="label">Handed-Over CC</div>
+                    <div class="arrow">↑</div>
+                    <input type="number" id="handedOverCC" value="0" oninput="updateCalculations()">
+                </div>
+                <div class="item">
+                    <div class="label">COB (Present Day)</div>
+                    <div class="arrow">↑</div>
+                    <input type="number" id="cobPresent" value="0" oninput="updateCalculations()">
+                </div>
+                <div class="item">
+                    <div class="label">Pending Amount</div>
+                    <div class="arrow">↑</div>
+                    <input type="number" id="pendingAmount" value="0" oninput="updateCalculations()">
+                </div>
+            </div>
+            <div class="input-group-right">
+                <div class="item">
+                    <div class="label">COB (Previous Day)</div>
+                    <div class="arrow">↑</div>
+                    <input type="number" id="cobPrev" value="0" oninput="updateCalculations()">
+                </div>
+            </div>
+        </div>
+
+        <div class="calculation-row">
+            <div class="calc-step">
+                <div class="number" id="step1_result">0</div>
+                <div class="arrow">↓</div>
+            </div>
+            <div class="operator">-</div>
+            <div class="calc-step">
+                <div class="number" id="step2_result">0</div>
+                <div class="arrow">↓</div>
+            </div>
+            <div class="operator">=</div>
+            <div class="calc-step">
+                <div class="number" id="step3_result">0</div>
+                <div class="arrow">↓</div>
+            </div>
+            <div class="operator">-</div>
+            <div class="calc-step">
+                <div class="number" id="step4_result">0</div>
+                <div class="arrow">↓</div>
+            </div>
+            <div class="operator">=</div>
+            <div class="calc-step">
+                <div class="number" id="step5_result">0</div>
+                <div class="arrow">↓</div>
+            </div>
+        </div>
+        
+        <div class="final-steps">
+            <div class="calc-step">
+                <div class="number" id="final_difference_result">0</div>
+                <div class="arrow">↓</div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        function updateCalculations() {
+            // Get values from input fields
+            const sale = parseFloat(document.getElementById('sale').value) || 0;
+            const dispense = parseFloat(document.getElementById('dispense').value) || 0;
+            const cashIn = parseFloat(document.getElementById('cashIn').value) || 0;
+            const cobPrev = parseFloat(document.getElementById('cobPrev').value) || 0;
+            const billing = parseFloat(document.getElementById('billing').value) || 0;
+            const handedOverCash = parseFloat(document.getElementById('handedOverCash').value) || 0;
+            const handedOverCC = parseFloat(document.getElementById('handedOverCC').value) || 0;
+            const cobPresent = parseFloat(document.getElementById('cobPresent').value) || 0;
+            const pendingAmount = parseFloat(document.getElementById('pendingAmount').value) || 0;
+            
+            // Step 1: Add all plus amounts
+            const step1_result = sale + dispense + cashIn + cobPrev;
+            document.getElementById('step1_result').textContent = step1_result.toFixed(0);
+
+            // Step 2: Add all minus amounts
+            const step2_result = billing + handedOverCash + handedOverCC;
+            document.getElementById('step2_result').textContent = step2_result.toFixed(0);
+
+            // Step 3: First subtraction
+            const step3_result = step1_result - step2_result;
+            document.getElementById('step3_result').textContent = step3_result.toFixed(0);
+            
+            // Step 4: Subtract COB Present Day
+            const step4_result = step3_result - cobPresent;
+            document.getElementById('step4_result').textContent = step4_result.toFixed(0);
+
+            // Step 5: Subtract Pending Amount
+            const step5_result = step4_result - pendingAmount;
+            document.getElementById('step5_result').textContent = step5_result.toFixed(0);
+            
+            // Final calculation and sign reversal
+            const final_difference = step5_result * -1;
+            document.getElementById('final_difference_result').textContent = final_difference.toFixed(0);
+        }
+        
+        // Initial call to set the display on page load
+        updateCalculations();
+    </script>
+</body>
+</html>
